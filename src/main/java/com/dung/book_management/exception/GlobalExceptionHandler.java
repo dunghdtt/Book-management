@@ -28,14 +28,15 @@ public class GlobalExceptionHandler {
     }
 
     // 404
-    @ExceptionHandler({ BookNotFoundException.class, AuthorNotFoundException.class })
+    @ExceptionHandler({ BookNotFoundException.class, AuthorNotFoundException.class, CategoryNotFoundException.class })
     public ResponseEntity<ApiResponse<Void>> handleNotFound(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error(ex.getMessage()));
     }
 
     // 409
-    @ExceptionHandler({ DuplicateBookException.class, DuplicateAuthorException.class, AuthorHasBooksException.class })
+    @ExceptionHandler({ DuplicateBookException.class, DuplicateAuthorException.class, AuthorHasBooksException.class,
+            DuplicateCategoryException.class, CategoryHasBooksException.class })
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiResponse.error(ex.getMessage()));

@@ -1,5 +1,6 @@
 package com.dung.book_management.service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -14,22 +15,28 @@ import com.dung.book_management.dto.request.BookRequest;
 import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.exception.AuthorNotFoundException;
 import com.dung.book_management.exception.BookNotFoundException;
+import com.dung.book_management.exception.CategoryNotFoundException;
 import com.dung.book_management.exception.DuplicateBookException;
 import com.dung.book_management.exception.InvalidPageException;
 import com.dung.book_management.mapper.BookMapper;
 import com.dung.book_management.model.Author;
 import com.dung.book_management.model.Book;
+import com.dung.book_management.model.Category;
 import com.dung.book_management.repository.AuthorRepository;
 import com.dung.book_management.repository.BookRepository;
+import com.dung.book_management.repository.CategoryRepository;
 
 @Service
 public class BookService {
         private final BookRepository bookRepository;
         private final AuthorRepository authorRepository;
+        private final CategoryRepository categoryRepository;
 
-        public BookService(BookRepository bookRepository, AuthorRepository authorRepository) {
+        public BookService(BookRepository bookRepository, AuthorRepository authorRepository,
+                        CategoryRepository categoryRepository) {
                 this.bookRepository = bookRepository;
                 this.authorRepository = authorRepository;
+                this.categoryRepository = categoryRepository;
         }
 
         private Pageable createPageable(int page, int size, String sortBy, String direction) {
@@ -71,6 +78,17 @@ public class BookService {
                                 .toList();
         }
 
+        private Set<Category> findCategories(Set<Long> ids) {
+                if (ids == null || ids.isEmpty()) {
+                        return new HashSet<>();
+                }
+                List<Category> found = categoryRepository.findAllById(ids);
+                if (found.size() != ids.size()) {
+                        throw new CategoryNotFoundException("Co the loai khong ton tai trong danh sach: " + ids);
+                }
+                return new HashSet<>(found);
+        }
+
         @Transactional(readOnly = true)
         public Long count() {
                 return bookRepository.count();
@@ -79,9 +97,10 @@ public class BookService {
         @Transactional
         public BookResponse create(BookRequest request) {
                 Author author = findAuthor(request.authorId());
+                Set<Category> categories = findCategories(request.categoryIds());
                 if (existsByTitleAndAuthor(request.title(), author.getId()))
                         throw new DuplicateBookException(request.title(), author.getName());
-                Book saved = bookRepository.save(BookMapper.toEntity(request, author));
+                Book saved = bookRepository.save(BookMapper.toEntity(request, author, categories));
                 return BookMapper.toResponse(saved);
         }
 
@@ -90,7 +109,8 @@ public class BookService {
                 Book book = bookRepository.findById(id)
                                 .orElseThrow(() -> new BookNotFoundException(id));
                 Author author = findAuthor(request.authorId());
-                BookMapper.updateEntity(book, request, author);
+                Set<Category> categories = findCategories(request.categoryIds());
+                BookMapper.updateEntity(book, request, author, categories);
                 return BookMapper.toResponse(book);
         }
 

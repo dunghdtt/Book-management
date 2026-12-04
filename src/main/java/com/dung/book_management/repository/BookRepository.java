@@ -18,9 +18,13 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @EntityGraph(attributePaths = "author")
     List<Book> findByAuthorId(Long authorId);
 
+    List<Book> findByCategoriesId(Long categoryId);
+
     boolean existsByTitleIgnoreCaseAndAuthorId(String title, Long author);
 
     boolean existsByAuthorId(Long authorId);
+
+    boolean existsByCategoriesId(Long categoryId);
 
     @EntityGraph(attributePaths = "author")
     @Query("""
