@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Sort;
 import com.dung.book_management.dto.PageResponse;
+import com.dung.book_management.dto.request.BookPatchRequest;
 import com.dung.book_management.dto.request.BookRequest;
 import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.exception.AuthorNotFoundException;
@@ -139,5 +140,18 @@ public class BookService {
                 Pageable pageable = createPageable(page, size, "id", "asc");
                 Page<Book> bookPage = bookRepository.findAll(pageable);
                 return PageResponse.from(bookPage.map(BookMapper::toResponse));
+        }
+
+        @Transactional
+        public BookResponse patch(Long id, BookPatchRequest request) {
+                Book book = bookRepository.findById(id).orElseThrow(() -> new BookNotFoundException(id));
+                if (request.title() != null)
+                        book.setTitle(request.title().trim());
+                if (request.publishedYear() != null)
+                        book.setPublishedYear(request.publishedYear());
+                if (request.isbn() != null)
+                        book.setIsbn(request.isbn());
+                return BookMapper.toResponse(book);
+
         }
 }

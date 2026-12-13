@@ -75,8 +75,8 @@ public class AuthorController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         authorService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success("Xoa tac gia thanh cong", null));
+        return ResponseEntity.noContent().build();
     }
 }

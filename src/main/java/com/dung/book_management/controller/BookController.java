@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.dung.book_management.dto.ApiResponse;
 import com.dung.book_management.dto.PageResponse;
+import com.dung.book_management.dto.request.BookPatchRequest;
 import com.dung.book_management.dto.request.BookRequest;
 import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.service.BookService;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -75,9 +77,9 @@ public class BookController {
         }
 
         @DeleteMapping("/{id}")
-        public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+        public ResponseEntity<Void> delete(@PathVariable Long id) {
                 bookService.delete(id);
-                return ResponseEntity.ok(ApiResponse.success("Xoá sách thành công", null));// 204
+                return ResponseEntity.noContent().build();// 204
         }
 
         @GetMapping("/paged")
@@ -88,4 +90,10 @@ public class BookController {
                 return ResponseEntity.ok(ApiResponse.success("Lấy danh sách sách thành công", books));
         }
 
+        @PatchMapping("/{id}")
+        public ResponseEntity<ApiResponse<BookResponse>> patch(@PathVariable Long id,
+                        @Valid @RequestBody BookPatchRequest request) {
+                BookResponse updated = bookService.patch(id, request);
+                return ResponseEntity.ok(ApiResponse.success("Cập nhật một phần sách thành công", updated));
+        }
 }
