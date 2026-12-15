@@ -2,16 +2,23 @@ package com.dung.book_management.service;
 
 import com.dung.book_management.repository.BookRepository;
 import java.util.List;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dung.book_management.dto.PageResponse;
 import com.dung.book_management.dto.request.AuthorRequest;
 import com.dung.book_management.dto.response.AuthorResponse;
 import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.exception.AuthorHasBooksException;
 import com.dung.book_management.exception.AuthorNotFoundException;
 import com.dung.book_management.exception.DuplicateAuthorException;
+import com.dung.book_management.exception.InvalidPageException;
 import com.dung.book_management.mapper.AuthorMapper;
 import com.dung.book_management.mapper.BookMapper;
 import com.dung.book_management.model.Author;
@@ -32,11 +39,29 @@ public class AuthorService {
         return authorRepository.count();
     }
 
+    private Pageable createPageable(int page, int size, String sortBy, String direction) {
+        if (page < 0) {
+            throw new InvalidPageException("page phai lon hon hoac bang 0");
+        }
+        if (size < 1) {
+            throw new InvalidPageException("size phai lon hon hoac bang 1");
+        }
+        Set<String> allowed = Set.of("id", "name", "nationality", "birthYear"); // ← chỉ đổi dòng này
+        if (!allowed.contains(sortBy)) {
+            throw new InvalidPageException("sort by khong hop le: " + sortBy);
+        }
+        Sort sort = ("asc".equalsIgnoreCase(direction)) ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+        return PageRequest.of(page, Math.min(size, 50), sort);
+    }
+
     @Transactional(readOnly = true)
-    public List<AuthorResponse> findAll(String keyword, String nationality, Integer fromBirthYear,
-            Integer toBirthYear) {
-        return authorRepository.search(blankToNull(keyword), blankToNull(nationality), fromBirthYear, toBirthYear)
-                .stream().map(AuthorMapper::toResponse).toList();
+    public PageResponse<AuthorResponse> findAll(String keyword, String nationality, Integer fromBirthYear,
+            Integer toBirthYear, int page, int size, String sortBy, String direction) {
+        Pageable pageable = createPageable(page, size, sortBy, direction);
+        Page<Author> authorPage = authorRepository.search(blankToNull(keyword), blankToNull(nationality), fromBirthYear,
+                toBirthYear, pageable);
+        return PageResponse.from(authorPage.map(AuthorMapper::toResponse));
     }
 
     @Transactional(readOnly = true)

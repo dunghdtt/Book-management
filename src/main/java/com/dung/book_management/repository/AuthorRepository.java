@@ -2,6 +2,8 @@ package com.dung.book_management.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,8 +22,10 @@ public interface AuthorRepository extends JpaRepository<Author, Long> {
                 AND(:fromBirthYear IS NULL OR a.birthYear >= :fromBirthYear)
                 AND(:toBirthYear IS NULL OR a.birthYear <= :toBirthYear)
             """)
-    List<Author> search(@Param("keyword") String keyword,
+    Page<Author> search(@Param("keyword") String keyword,
             @Param("nationality") String nationality,
             @Param("fromBirthYear") Integer fromBirthYear,
-            @Param("toBirthYear") Integer toBirthYear);
+            @Param("toBirthYear") Integer toBirthYear,
+            Pageable pageable);
+
 }

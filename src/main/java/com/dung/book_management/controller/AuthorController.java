@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dung.book_management.dto.ApiResponse;
+import com.dung.book_management.dto.PageResponse;
 import com.dung.book_management.dto.request.AuthorRequest;
 import com.dung.book_management.dto.response.AuthorResponse;
 import com.dung.book_management.dto.response.BookResponse;
@@ -33,13 +34,18 @@ public class AuthorController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<AuthorResponse>>> getAll(
+    public ResponseEntity<ApiResponse<PageResponse<AuthorResponse>>> getAll(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String nationality,
             @RequestParam(required = false) Integer fromBirthYear,
-            @RequestParam(required = false) Integer toBirthYear) {
-        List<AuthorResponse> authors = authorService.findAll(keyword, nationality, fromBirthYear, toBirthYear);
-        return ResponseEntity.ok(ApiResponse.success("lay danh sach thanh cong", authors));
+            @RequestParam(required = false) Integer toBirthYear,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        PageResponse<AuthorResponse> authors = authorService.findAll(keyword, nationality, fromBirthYear, toBirthYear,
+                page, size, sortBy, direction);
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách tác giả thành công", authors));
     }
 
     @GetMapping("/{id}")
