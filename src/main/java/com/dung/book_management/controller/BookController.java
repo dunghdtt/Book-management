@@ -10,6 +10,9 @@ import com.dung.book_management.dto.request.BookRequest;
 import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.service.BookService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -26,9 +29,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
+@Tag(name = "Sách", description = "Quản lý sách: tìm kiếm, thêm, xóa, sửa")
 @RestController
 @RequestMapping("/api/v1/books")
 public class BookController {
+
         private final BookService bookService;
 
         public BookController(BookService bookService) {
@@ -49,6 +54,12 @@ public class BookController {
                                 sortBy, direction);
                 return ResponseEntity.ok(ApiResponse.success("Lấy danh sách sách thành công", books));
         }
+
+        @Operation(summary = "Lấy một cuốn sách theo id", operationId = "getBookById")
+        @ApiResponses({
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Tìm thấy"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Không có sách với id này")
+        })
 
         @GetMapping("/{id}")
         public ResponseEntity<ApiResponse<BookResponse>> getById(@PathVariable Long id) {
@@ -76,6 +87,11 @@ public class BookController {
                 return ResponseEntity.ok(ApiResponse.success("Cập nhật sách thành công", updated));// 200
         }
 
+        @Operation(summary = "Xóa cuốn sách theo Id", operationId = "deleteBook")
+        @ApiResponses({
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "Xóa thành công"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Không tìm thấy sách để xóa")
+        })
         @DeleteMapping("/{id}")
         public ResponseEntity<Void> delete(@PathVariable Long id) {
                 bookService.delete(id);

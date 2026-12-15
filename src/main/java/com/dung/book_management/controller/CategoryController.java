@@ -9,6 +9,7 @@ import com.dung.book_management.dto.response.BookResponse;
 import com.dung.book_management.dto.response.CategoryResponse;
 import com.dung.book_management.service.CategoryService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
+@Tag(name = "Thể loại", description = "Quản lý thể loại: tìm kiếm, thêm, xóa, sửa")
 @RestController
 @RequestMapping("/api/v1/categories")
 public class CategoryController {

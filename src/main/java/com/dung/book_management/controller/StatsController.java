@@ -7,9 +7,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.dung.book_management.dto.ApiResponse;
 import com.dung.book_management.service.BookService;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 
+@Tag(name = "Thống kê")
 @RestController
 @RequestMapping("/api/v1/stats")
 public class StatsController {

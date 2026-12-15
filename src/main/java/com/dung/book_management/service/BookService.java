@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +31,7 @@ import com.dung.book_management.repository.CategoryRepository;
 
 @Service
 public class BookService {
+        private static final Logger log = LoggerFactory.getLogger(BookService.class);
         private final BookRepository bookRepository;
         private final AuthorRepository authorRepository;
         private final CategoryRepository categoryRepository;
@@ -59,6 +62,7 @@ public class BookService {
         @Transactional(readOnly = true)
         public PageResponse<BookResponse> findAll(String keyword, Integer fromYear, Integer toYear,
                         String author, int page, int size, String sortBy, String direction) {
+                log.debug("Tim sach: keyword={}, page={}", keyword, page);
                 Pageable pageable = createPageable(page, size, sortBy, direction);
                 Page<Book> bookPage = bookRepository.search(
                                 blankToNull(keyword), blankToNull(author), fromYear, toYear, pageable);
@@ -97,11 +101,15 @@ public class BookService {
 
         @Transactional
         public BookResponse create(BookRequest request) {
+                log.debug("Nhan yeu cau tao sach: {}", request);
+
                 Author author = findAuthor(request.authorId());
                 Set<Category> categories = findCategories(request.categoryIds());
                 if (existsByTitleAndAuthor(request.title(), author.getId()))
                         throw new DuplicateBookException(request.title(), author.getName());
                 Book saved = bookRepository.save(BookMapper.toEntity(request, author, categories));
+
+                log.info("Da tao sach id={}, title={}", saved.getId(), saved.getTitle());
                 return BookMapper.toResponse(saved);
         }
 
@@ -120,6 +128,7 @@ public class BookService {
                 if (!bookRepository.existsById(id)) {
                         throw new BookNotFoundException(id);
                 }
+                log.info("Da xoa sach: id={}", id);
                 bookRepository.deleteById(id);
         }
 
