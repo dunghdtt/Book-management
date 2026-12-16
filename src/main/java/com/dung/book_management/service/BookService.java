@@ -76,13 +76,6 @@ public class BookService {
                                 .orElseThrow(() -> new BookNotFoundException(id));
         }
 
-        @Transactional(readOnly = true)
-        public List<BookResponse> findByAuthor(String author) {
-                return bookRepository.findByAuthorNameIgnoreCase(author).stream()
-                                .map(BookMapper::toResponse)
-                                .toList();
-        }
-
         private Set<Category> findCategories(Set<Long> ids) {
                 if (ids == null || ids.isEmpty()) {
                         return new HashSet<>();
@@ -142,13 +135,6 @@ public class BookService {
 
         private Author findAuthor(Long authorId) {
                 return authorRepository.findById(authorId).orElseThrow(() -> new AuthorNotFoundException(authorId));
-        }
-
-        @Transactional(readOnly = true)
-        public PageResponse<BookResponse> getBooksPaged(int page, int size) {
-                Pageable pageable = createPageable(page, size, "id", "asc");
-                Page<Book> bookPage = bookRepository.findAll(pageable);
-                return PageResponse.from(bookPage.map(BookMapper::toResponse));
         }
 
         @Transactional

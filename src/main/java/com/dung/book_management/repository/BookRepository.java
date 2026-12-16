@@ -13,9 +13,6 @@ import com.dung.book_management.model.Book;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
     @EntityGraph(attributePaths = "author")
-    List<Book> findByAuthorNameIgnoreCase(String author);
-
-    @EntityGraph(attributePaths = "author")
     List<Book> findByAuthorId(Long authorId);
 
     List<Book> findByCategoriesId(Long categoryId);

@@ -71,13 +71,6 @@ public class AuthorService {
                 .orElseThrow(() -> new AuthorNotFoundException(id));
     }
 
-    @Transactional(readOnly = true)
-    public List<AuthorResponse> findByNationality(String nationality) {
-        return authorRepository.findByNationalityIgnoreCase(nationality).stream()
-                .map(AuthorMapper::toResponse)
-                .toList();
-    }
-
     @Transactional
     public AuthorResponse create(AuthorRequest request) {
         if (existsByNameAndNationality(request.name(), request.nationality()))

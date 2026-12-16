@@ -62,12 +62,6 @@ public class AuthorController {
         return ResponseEntity.ok(ApiResponse.success("Lay danh sach tac gia thanh cong", books));
     }
 
-    @GetMapping("/nationality/{nationality}")
-    public ResponseEntity<ApiResponse<List<AuthorResponse>>> getByNationality(@PathVariable String nationality) {
-        List<AuthorResponse> authors = authorService.findByNationality(nationality);
-        return ResponseEntity.ok(ApiResponse.success("Lay danh sach quoc tich thanh cong", authors));
-    }
-
     @PostMapping
     public ResponseEntity<ApiResponse<AuthorResponse>> create(@Valid @RequestBody AuthorRequest request) {
         AuthorResponse saved = authorService.create(request);

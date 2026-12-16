@@ -15,8 +15,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 
 import org.springframework.http.ResponseEntity;
@@ -67,12 +65,6 @@ public class BookController {
                 return ResponseEntity.ok(ApiResponse.success("Lấy sách thành công", book));// 200
         }
 
-        @GetMapping("/author/{author}")
-        public ResponseEntity<ApiResponse<List<BookResponse>>> getByAuthor(@PathVariable String author) {
-                List<BookResponse> books = bookService.findByAuthor(author);
-                return ResponseEntity.ok(ApiResponse.success("Lấy sách theo tác giả thành công", books));
-        }
-
         @PostMapping
         public ResponseEntity<ApiResponse<BookResponse>> create(@Valid @RequestBody BookRequest request) {
                 BookResponse saved = bookService.create(request);
@@ -96,14 +88,6 @@ public class BookController {
         public ResponseEntity<Void> delete(@PathVariable Long id) {
                 bookService.delete(id);
                 return ResponseEntity.noContent().build();// 204
-        }
-
-        @GetMapping("/paged")
-        public ResponseEntity<ApiResponse<PageResponse<BookResponse>>> getPaged(
-                        @RequestParam(defaultValue = "0") int page,
-                        @RequestParam(defaultValue = "5") int size) {
-                PageResponse<BookResponse> books = bookService.getBooksPaged(page, size);
-                return ResponseEntity.ok(ApiResponse.success("Lấy danh sách sách thành công", books));
         }
 
         @PatchMapping("/{id}")
