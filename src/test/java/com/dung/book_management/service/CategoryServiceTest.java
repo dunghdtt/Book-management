@@ -43,6 +43,6 @@ class CategoryServiceTest {
         when(categoryRepository.existsById(1L)).thenReturn(true);
         when(bookRepository.existsByCategoriesId(1L)).thenReturn(true);
         assertThrows(CategoryHasBooksException.class, () -> categoryService.delete(1L));
-        verify(categoryRepository, never()).delete(any());
+        verify(categoryRepository, never()).deleteById(any());
     }
 }
