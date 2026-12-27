@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
 import com.dung.book_management.dto.ApiResponse;
 
 @RestControllerAdvice
@@ -40,7 +41,7 @@ public class GlobalExceptionHandler {
 
     // 409
     @ExceptionHandler({ DuplicateBookException.class, DuplicateAuthorException.class, AuthorHasBooksException.class,
-            DuplicateCategoryException.class, CategoryHasBooksException.class })
+            DuplicateCategoryException.class, CategoryHasBooksException.class, DuplicateUsernameException.class })
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiResponse.error(ex.getMessage()));
@@ -87,5 +88,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidPageException.class)
     public ResponseEntity<ApiResponse<Void>> handleInvalidPage(InvalidPageException ex) {
         return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
+    }
+
+    // 401
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidCredential(InvalidCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuthentication(AuthenticationException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiResponse.error("Ban can dang nhap"));
+    }
+
+    // 403
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Ban khong co quyen thuc hien viec nay"));
     }
 }

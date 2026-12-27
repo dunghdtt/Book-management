@@ -8,14 +8,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.dung.book_management.config.SecurityConfig;
 import com.dung.book_management.dto.response.CategoryResponse;
 import com.dung.book_management.exception.CategoryNotFoundException;
 import com.dung.book_management.service.CategoryService;
 
 @WebMvcTest(CategoryController.class)
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ADMIN")
 class CategoryControllerTest {
     @Autowired
     MockMvc mockMvc;
