@@ -232,3 +232,21 @@ Ví dụ: `GET /api/v1/books?keyword=java&fromYear=2010&page=0&size=10&sortBy=ti
 
 38 test, gồm unit test (Service, Mapper), test Controller, Repository và integration test.
 Cần MySQL đang chạy và hai biến `DB_PASSWORD`, `JWT_SECRET`.
+
+## Chạy bằng Docker (khuyên dùng)
+
+Yêu cầu: Docker Desktop đang chạy. Không cần cài Java hay MySQL.
+
+```bash
+git clone https://github.com/dunghdtt/Book-management.git
+cd Book-management
+cp .env.example .env
+docker compose up -d --build
+```
+
+Mở file `.env` và đổi hai giá trị mẫu trước khi chạy.
+
+- API: http://localhost:8081/api/v1/books
+- Swagger: http://localhost:8081/swagger-ui.html
+
+Tắt: `docker compose down` (thêm `-v` nếu muốn xoá cả dữ liệu).
